@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>📊 Басқару панелі</h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>📖 Барлық материалдар</h3>
+            <p class="stat-number">{{ materials_count }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>📚 Пәндер</h3>
+            <p class="stat-number">{{ subjects_count }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>👨‍🏫 Оқытушылар</h3>
+            <p class="stat-number">{{ teachers_count }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>📋 Материал түрлері</h3>
+            <p class="stat-number">{{ types_count }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>🏛️ Кафедралар</h3>
+            <p class="stat-number">{{ departments_count }}</p>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <h3>🚀 Жылдам әрекеттер</h3>
+        <div class="action-buttons">
+            <a href="{{ url_for('materials') }}" class="btn btn-primary">📖 Материалдарды басқару</a>
+            <a href="{{ url_for('add_material') }}" class="btn btn-success">➕ Материал қосу</a>
+            <a href="{{ url_for('subjects') }}" class="btn btn-info">📚 Пәндерді басқару</a>
+            <a href="{{ url_for('teachers') }}" class="btn btn-warning">👨‍🏫 Оқытушыларды басқару</a>
+            <a href="{{ url_for('departments') }}" class="btn btn-secondary">🏛️ Кафедраларды басқару</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

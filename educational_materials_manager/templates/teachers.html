@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Оқытушылар - Оқу материалдарын басқару{% endblock %}
+
+{% block content %}
+<div class="header-section">
+    <h2><i class="fas fa-chalkboard-teacher"></i> Оқытушылар</h2>
+
+    <!-- Поиск -->
+    <div class="search-box">
+        <form method="GET" action="{{ url_for('search_teachers') }}">
+            <input type="text" name="q" placeholder="Оқытушы аты-жөні, лауазымы немесе электрондық поштасы бойынша іздеу..."
+                   value="{{ request.args.get('q', '') }}">
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i> Іздеу
+            </button>
+            {% if request.args.get('q') %}
+            <a href="{{ url_for('teachers') }}" class="btn-clear">
+                <i class="fas fa-times"></i> Тазарту
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Форма добавления -->
+    <form method="POST" action="{{ url_for('add_teacher') }}" class="add-form">
+        <h3><i class="fas fa-user-plus"></i> Жаңа оқытушы қосу</h3>
+        <div class="form-row">
+            <input type="text" name="fullname" placeholder="Толық аты-жөні *" required>
+            <input type="email" name="email" placeholder="Электрондық пошта">
+            <input type="tel" name="phone" placeholder="Телефон нөмірі">
+        </div>
+        <div class="form-row">
+            <select name="department_id">
+                <option value="">Кафедра таңдаңыз</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="academic_degree" placeholder="Академиялық дәреже">
+            <input type="text" name="position" placeholder="Лауазымы">
+            <button type="submit" class="btn-add">
+                <i class="fas fa-plus"></i> Қосу
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Таблица оқытушылар -->
+<div class="table-container">
+    {% if teachers %}
+    <div class="stats-bar">
+        <div class="stat-item">
+            <i class="fas fa-users"></i>
+            <span class="stat-label">Барлық оқытушылар:</span>
+            <span class="stat-value">{{ teachers|length }}</span>
+        </div>
+        {% if request.args.get('q') %}
+        <div class="stat-item">
+            <i class="fas fa-search"></i>
+            <span class="stat-label">Іздеу нәтижелері:</span>
+            <span class="stat-value">{{ teachers|length }} табылды</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Оқытушы</th>
+                <th>Кафедра</th>
+                <th>Лауазымы</th>
+                <th>Байланыс</th>
+                <th>Материалдар</th>
+                <th>Әрекеттер</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+            <tr>
+                <td>
+                    <div class="teacher-info">
+                        <div class="teacher-name">{{ teacher.fullname }}</div>
+                        {% if teacher.academic_degree %}
+                        <div class="teacher-degree">{{ teacher.academic_degree }}</div>
+                        {% endif %}
+                        {% if not teacher.is_active %}
+                        <span class="badge inactive">Белсенді емес</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>{{ teacher.department_name or '—' }}</td>
+                <td>
+                    {% if teacher.position %}
+                    <span class="position-badge">{{ teacher.position }}</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="contact-info">
+                        {% if teacher.email %}
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <a href="mailto:{{ teacher.email }}">{{ teacher.email }}</a>
+                        </div>
+                        {% endif %}
+                        {% if teacher.phone %}
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>{{ teacher.phone }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <a href="{{ url_for('teacher_details', id=teacher.id) }}" class="badge">
+                        <i class="fas fa-eye"></i> Материалдары
+                    </a>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('edit_teacher', id=teacher.id) }}" class="btn-edit">
+                            <i class="fas fa-edit"></i> Өңдеу
+                        </a>
+                        <a href="{{ url_for('delete_teacher', id=teacher.id) }}"
+                           class="btn-delete"
+                           onclick="return confirm('"{{ teacher.fullname }}" оқытушысын жойғыңыз келетініне сенімдісіз бе?')">
+                            <i class="fas fa-trash"></i> Жою
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-user-graduate"></i>
+        <h3>Оқытушылар табылмады</h3>
+        <p>
+            {% if request.args.get('q') %}
+            "{{ request.args.get('q') }}" бойынша оқытушылар табылмады
+            {% else %}
+            Бірінші оқытушыны қосыңыз
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.btn-clear {
+    background: linear-gradient(135deg, var(--danger), #d63384);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 15px 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-clear:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(247, 37, 133, 0.4);
+}
+
+.search-box form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.stats-bar {
+    background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(114, 9, 183, 0.1));
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--dark);
+    font-weight: 500;
+}
+
+.stat-item i {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.stat-label {
+    font-weight: 600;
+}
+
+.stat-value {
+    background: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

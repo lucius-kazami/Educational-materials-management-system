@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}{{ material_type.name }} - Материал түрлері{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-header type-header">
+        <div class="type-icon-large">
+            <i class="fas fa-tag"></i>
+        </div>
+        <div class="type-info">
+            <h1>{{ material_type.name }}</h1>
+            {% if material_type.description %}
+            <p class="type-description">{{ material_type.description }}</p>
+            {% endif %}
+            <div class="type-stats">
+                <div class="stat-box">
+                    <div class="stat-number">{{ stats.materials_count or 0 }}</div>
+                    <div class="stat-label">Материалдар</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">{{ "%.1f"|format(stats.avg_views or 0) }}</div>
+                    <div class="stat-label">Орт. көрілім</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">{{ "%.1f"|format(stats.avg_downloads or 0) }}</div>
+                    <div class="stat-label">Орт. жүктеу</div>
+                </div>
+                {% if stats.avg_rating > 0 %}
+                <div class="stat-box">
+                    <div class="stat-number">{{ "%.1f"|format(stats.avg_rating or 0) }}</div>
+                    <div class="stat-label">Орт. рейтинг</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="type-actions">
+            <a href="{{ url_for('edit_type', id=material_type.id) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Өңдеу
+            </a>
+            <a href="{{ url_for('delete_type', id=material_type.id) }}" 
+               class="btn btn-danger"
+               onclick="return confirm('Материал түрін жойғыңыз келе ме?')">
+                <i class="fas fa-trash"></i> Жою
+            </a>
+        </div>
+    </div>
+
+    <div class="materials-section">
+        <h2><i class="fas fa-file-alt"></i> Материалдар ({{ materials|length }})</h2>
+        
+        {% if materials %}
+        <div class="materials-grid">
+            {% for material in materials %}
+            <div class="material-card">
+                <div class="material-header">
+                    <h3>{{ material.title }}</h3>
+                    <div class="material-meta">
+                        <span class="date">
+                            <i class="fas fa-calendar"></i>
+                            {{ material.publish_date or 'Күні белгісіз' }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="material-details">
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-book"></i> Пән:</span>
+                        <span class="detail-value">{{ material.subject_name or 'Пәнсіз' }}</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-chalkboard-teacher"></i> Оқытушы:</span>
+                        <span class="detail-value">{{ material.teacher_name or 'Оқытушысыз' }}</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-university"></i> Кафедра:</span>
+                        <span class="detail-value">{{ material.department_name or 'Кафедрасыз' }}</span>
+                    </div>
+                </div>
+                
+                <div class="material-stats">
+                    <span class="stat">
+                        <i class="fas fa-eye"></i> {{ material.view_count or 0 }}
+                    </span>
+                    <span class="stat">
+                        <i class="fas fa-download"></i> {{ material.download_count or 0 }}
+                    </span>
+                    {% if material.average_rating > 0 %}
+                    <span class="stat">
+                        <i class="fas fa-star"></i> {{ "%.1f"|format(material.average_rating) }}
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="material-actions">
+                    <a href="{{ url_for('edit_material', id=material.id) }}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-edit"></i> Өңдеу
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-file-alt"></i>
+            <h3>Материалдар жоқ</h3>
+            <p>Бұл түрде әлі материалдар жоқ</p>
+            <a href="{{ url_for('add_material') }}?type_id={{ material_type.id }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Материал қосу
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.detail-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.type-header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.type-icon-large {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.type-icon-large i {
+    font-size: 3rem;
+    color: white;
+}
+
+.type-info {
+    flex-grow: 1;
+}
+
+.type-info h1 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+    font-size: 2.5rem;
+}
+
+.type-description {
+    color: var(--gray);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.type-stats {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.stat-box {
+    text-align: center;
+    padding: 1rem;
+    min-width: 120px;
+    background: rgba(67, 97, 238, 0.1);
+    border-radius: 12px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--gray);
+    font-weight: 600;
+}
+
+.type-actions {
+    display: flex;
+    gap: 1rem;
+    flex-shrink: 0;
+}
+
+.materials-section {
+    margin-top: 2rem;
+}
+
+.materials-section h2 {
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.materials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.material-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.material-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.material-header {
+    margin-bottom: 1rem;
+}
+
+.material-header h3 {
+    color: var(--dark);
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.date {
+    color: var(--gray);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.material-details {
+    margin-bottom: 1rem;
+}
+
+.detail {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    align-items: center;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 0.9rem;
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.detail-value {
+    color: var(--gray);
+    font-size: 0.9rem;
+}
+
+.material-stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 8px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--gray);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.material-actions {
+    text-align: right;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 12px;
+    border: 2px dashed rgba(0, 0, 0, 0.1);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--gray-light);
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: var(--gray);
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .type-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .type-stats {
+        justify-content: center;
+    }
+    
+    .type-actions {
+        justify-content: center;
+    }
+    
+    .materials-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-box {
+        min-width: 100px;
+    }
+}
+</style>
+{% endblock %}

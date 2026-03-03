@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Пәнді өңдеу - {{ subject.name }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1><i class="fas fa-edit"></i> Пәнді өңдеу</h1>
+        <p class="form-subtitle">"{{ subject.name }}" пәнін өңдеу</p>
+    </div>
+    
+    <form method="POST" class="edit-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Пән атауы *</label>
+                <input type="text" id="name" name="name" value="{{ subject.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="code">Пән коды</label>
+                <input type="text" id="code" name="code" value="{{ subject.code or '' }}">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="department_id">Кафедра</label>
+                <select id="department_id" name="department_id">
+                    <option value="">— Кафедраны таңдаңыз —</option>
+                    {% for department in departments %}
+                    <option value="{{ department.id }}"
+                        {% if subject.department_id == department.id %}selected{% endif %}>
+                        {{ department.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="credits">Кредит саны</label>
+                <input type="number" id="credits" name="credits" value="{{ subject.credits or '' }}" min="0">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="academic_hours">Сағат саны</label>
+                <input type="number" id="academic_hours" name="academic_hours" value="{{ subject.academic_hours or '' }}" min="0">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Сипаттама</label>
+            <textarea id="description" name="description" rows="4">{{ subject.description or '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Өзгерістерді сақтау
+            </button>
+            <a href="{{ url_for('subjects') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Бас тарту
+            </a>
+            <a href="{{ url_for('subject_details', id=subject.id) }}" class="btn btn-info">
+                <i class="fas fa-eye"></i> Детальдарды көру
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.edit-form select {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.edit-form select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    outline: none;
+}
+
+.edit-form input[type="number"] {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.edit-form input[type="number"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    outline: none;
+}
+</style>
+{% endblock %}

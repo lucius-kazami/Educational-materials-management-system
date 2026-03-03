@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="search-container">
+    <div class="search-header">
+        <h2>🔍 Кеңейтілген іздеу</h2>
+        <p>Материалдарды кеңейтілген параметрлер бойынша іздеу</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('search_results') }}" class="advanced-search-form">
+        <div class="search-section">
+            <h3>Негізгі ақпарат</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Атауы бойынша</label>
+                    <input type="text" id="title" name="title" placeholder="Материал атауын енгізіңіз...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="keywords">Кілт сөздер</label>
+                    <select id="keywords" name="keywords[]" multiple class="multi-select">
+                        {% for keyword in keywords %}
+                        <option value="{{ keyword.id }}">{{ keyword.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Бірнеше сөзді таңдау үшін Ctrl (Windows) немесе Cmd (Mac) пернесін басып ұстаңыз</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <h3>Филтерлер</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="subject_id">Пән бойынша</label>
+                    <select id="subject_id" name="subject_id">
+                        <option value="all">Барлық пәндер</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject.id }}">{{ subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="teacher_id">Оқытушы бойынша</label>
+                    <select id="teacher_id" name="teacher_id">
+                        <option value="all">Барлық оқытушылар</option>
+                        {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}">{{ teacher.fullname }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="type_id">Материал түрі бойынша</label>
+                    <select id="type_id" name="type_id">
+                        <option value="all">Барлық түрлер</option>
+                        {% for type in types %}
+                        <option value="{{ type.id }}">{{ type.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="department_id">Кафедра бойынша</label>
+                    <select id="department_id" name="department_id">
+                        <option value="all">Барлық кафедралар</option>
+                        {% for department in departments %}
+                        <option value="{{ department.id }}">{{ department.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Оқу жылы</label>
+                    <select id="year" name="year">
+                        <option value="all">Барлық жылдар</option>
+                        {% for year in years %}
+                        <option value="{{ year.academic_year }}">{{ year.academic_year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="language">Тілі бойынша</label>
+                    <select id="language" name="language">
+                        <option value="all">Барлық тілдер</option>
+                        {% for lang in languages %}
+                        <option value="{{ lang.language }}">{{ lang.language }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <h3>Күн диапазоны</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date_from">Бастап</label>
+                    <input type="date" id="date_from" name="date_from">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_to">Дейін</label>
+                    <input type="date" id="date_to" name="date_to">
+                </div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <h3>Статистика бойынша</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="min_rating">Ең төменгі рейтинг</label>
+                    <select id="min_rating" name="min_rating">
+                        <option value="">Кез келген</option>
+                        <option value="1">1 жұлдыздан жоғары</option>
+                        <option value="2">2 жұлдыздан жоғары</option>
+                        <option value="3">3 жұлдыздан жоғары</option>
+                        <option value="4">4 жұлдыздан жоғары</option>
+                        <option value="4.5">4.5 жұлдыздан жоғары</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="min_views">Көрілім саны</label>
+                    <input type="number" id="min_views" name="min_views" placeholder="Ең төменгі көрілім саны" min="0">
+                </div>
+            </div>
+        </div>
+
+        <div class="search-actions">
+            <button type="submit" class="btn btn-primary">🔍 Іздеу</button>
+            <button type="reset" class="btn btn-secondary">Тазарту</button>
+            <a href="{{ url_for('materials') }}" class="btn btn-outline">Қарапайым іздеу</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.search-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.search-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.search-header h2 {
+    color: var(--dark);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.search-header p {
+    color: var(--gray);
+    font-size: 1.1rem;
+}
+
+.search-section {
+    background: rgba(248, 249, 250, 0.5);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.search-section h3 {
+    color: var(--primary);
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 0.5rem;
+}
+
+.multi-select {
+    height: 150px;
+}
+
+.search-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.advanced-search-form .form-group label {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.advanced-search-form .form-group input,
+.advanced-search-form .form-group select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.advanced-search-form .form-group input:focus,
+.advanced-search-form .form-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    outline: none;
+}
+
+.advanced-search-form small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--gray);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    .search-container {
+        padding: 1.5rem;
+    }
+    
+    .search-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

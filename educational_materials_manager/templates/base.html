@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Оқу-әдістемелік материалдарды басқару{% endblock %}</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Оқу материалдарын басқару жүйесі</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>🏠 Басты бет</a>
+                <a href="{{ url_for('materials') }}" {% if request.endpoint == 'materials' %}class="active"{% endif %}>📖 Материалдар</a>
+                <a href="{{ url_for('subjects') }}" {% if request.endpoint == 'subjects' %}class="active"{% endif %}>📚 Пәндер</a>
+                <a href="{{ url_for('teachers') }}" {% if request.endpoint == 'teachers' %}class="active"{% endif %}>👨‍🏫 Оқытушылар</a>
+                <a href="{{ url_for('material_types') }}" {% if request.endpoint == 'material_types' %}class="active"{% endif %}>📋 Материал түрлері</a>
+                <a href="{{ url_for('departments') }}" {% if request.endpoint == 'departments' %}class="active"{% endif %}>🏛️ Кафедралар</a>
+                <a href="{{ url_for('stats') }}" {% if request.endpoint == 'stats' %}class="active"{% endif %}>📊 Статистика</a>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Автоматическая установка сегодняшней даты
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('publish_date');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = today;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.stat-card, .table-container, .form-container').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

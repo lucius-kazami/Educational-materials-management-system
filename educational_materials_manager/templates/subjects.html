@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Пәндер - Оқу материалдарын басқару{% endblock %}
+
+{% block content %}
+<div class="header-section">
+    <h2><i class="fas fa-book-open"></i> Пәндер</h2>
+
+    <!-- Поиск -->
+    <div class="search-box">
+        <form method="GET" action="{{ url_for('search_subjects') }}">
+            <input type="text" name="q" placeholder="Пән атауы, коды немесе сипаттамасы бойынша іздеу..."
+                   value="{{ request.args.get('q', '') }}">
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i> Іздеу
+            </button>
+        </form>
+    </div>
+
+    <!-- Форма добавления -->
+    <form method="POST" action="{{ url_for('add_subject') }}" class="add-form">
+        <h3><i class="fas fa-plus-circle"></i> Жаңа пән қосу</h3>
+        <div class="form-row">
+            <input type="text" name="name" placeholder="Пән атауы *" required>
+            <input type="text" name="code" placeholder="Пән коды">
+            <select name="department_id">
+                <option value="">Кафедра таңдаңыз</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-row">
+            <input type="number" name="credits" placeholder="Кредит саны" min="1">
+            <input type="number" name="academic_hours" placeholder="Сағат саны" min="1">
+            <input type="text" name="description" placeholder="Сипаттама">
+            <button type="submit" class="btn-add">
+                <i class="fas fa-plus"></i> Қосу
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Таблица пәндіктер -->
+<div class="table-container">
+    {% if subjects %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Пән</th>
+                <th>Коды</th>
+                <th>Кафедра</th>
+                <th>Кредиттер</th>
+                <th>Сағаттар</th>
+                <th>Материалдар</th>
+                <th>Әрекеттер</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in subjects %}
+            <tr>
+                <td>
+                    <div class="subject-info">
+                        <div class="subject-name">{{ subject.name }}</div>
+                        {% if subject.description %}
+                        <div class="subject-desc">{{ subject.description|truncate(60) }}</div>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    {% if subject.code %}
+                    <span class="subject-code">{{ subject.code }}</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ subject.department_name or '—' }}</td>
+                <td>
+                    {% if subject.credits %}
+                    <span class="credits-badge">{{ subject.credits }} кр.</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if subject.academic_hours %}
+                    <span class="hours-badge">{{ subject.academic_hours }} сағ.</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('subject_details', id=subject.id) }}" class="badge">
+                        <i class="fas fa-eye"></i> Толығырақ
+                    </a>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('edit_subject', id=subject.id) }}" class="btn-edit">
+                            <i class="fas fa-edit"></i> Өңдеу
+                        </a>
+                        <a href="{{ url_for('delete_subject', id=subject.id) }}"
+                           class="btn-delete"
+                           onclick="return confirm('"{{ subject.name }}" пәнін жойғыңыз келетініне сенімдісіз бе?')">
+                            <i class="fas fa-trash"></i> Жою
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-book"></i>
+        <h3>Пәндер табылмады</h3>
+        <p>Бірінші пәнді қосыңыз</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.subject-info {
+    max-width: 300px;
+}
+
+.subject-name {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 5px;
+}
+
+.subject-desc {
+    font-size: 0.9rem;
+    color: var(--gray);
+    line-height: 1.4;
+}
+
+.subject-code {
+    background: linear-gradient(135deg, #7209b7, #4361ee);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.credits-badge, .hours-badge {
+    background: var(--gray-light);
+    color: var(--dark);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.text-muted {
+    color: var(--gray);
+    font-style: italic;
+}
+
+.add-form h3 {
+    color: var(--dark);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+</style>
+{% endblock %}

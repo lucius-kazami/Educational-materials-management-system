@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-header department-header">
+        <div class="department-icon">
+            <span class="icon">🏛️</span>
+        </div>
+        <div class="department-info">
+            <h1>{{ department.name }}</h1>
+            {% if department.code %}
+            <div class="department-code">{{ department.code }}</div>
+            {% endif %}
+            {% if department.description %}
+            <p class="department-description">{{ department.description }}</p>
+            {% endif %}
+            <div class="department-meta">
+                <span class="meta-item">
+                    <span class="meta-icon">📅</span>
+                    <span class="meta-text">{{ department.created_at|string|truncate(10, True, '') }} бастап</span>
+                </span>
+            </div>
+        </div>
+        <div class="department-stats">
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.teachers_count }}</div>
+                <div class="stat-label">Оқытушылар</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.subjects_count }}</div>
+                <div class="stat-label">Пәндер</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.materials_count }}</div>
+                <div class="stat-label">Материалдар</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.total_views or 0 }}</div>
+                <div class="stat-label">Жалпы көрілім</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-tabs">
+        <button class="tab-btn active" data-tab="teachers">👨‍🏫 Оқытушылар</button>
+        <button class="tab-btn" data-tab="subjects">📚 Пәндер</button>
+        <button class="tab-btn" data-tab="materials">📖 Материалдар</button>
+    </div>
+
+    <div class="tab-content active" id="teachers-tab">
+        {% if teachers %}
+        <div class="teachers-grid">
+            {% for teacher in teachers %}
+            <div class="teacher-card">
+                <div class="teacher-avatar-small">
+                    <span class="avatar-text">{{ teacher.fullname|first|upper }}</span>
+                </div>
+                <div class="teacher-info-small">
+                    <h3>{{ teacher.fullname }}</h3>
+                    <div class="teacher-meta-small">
+                        {% if teacher.academic_degree %}
+                        <span class="degree">{{ teacher.academic_degree }}</span>
+                        {% endif %}
+                        {% if teacher.position %}
+                        <span class="position">{{ teacher.position }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="teacher-contacts">
+                        {% if teacher.email %}
+                        <span class="contact">📧 {{ teacher.email }}</span>
+                        {% endif %}
+                        {% if teacher.phone %}
+                        <span class="contact">📱 {{ teacher.phone }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="teacher-actions">
+                    <a href="{{ url_for('teacher_details', id=teacher.id) }}" class="btn btn-sm btn-outline">
+                        👁️ Қарау
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">👨‍🏫</div>
+            <h3>Оқытушылар жоқ</h3>
+            <p>Бұл кафедрада әлі оқытушылар жоқ</p>
+            <a href="{{ url_for('add_teacher') }}?department_id={{ department.id }}" class="btn btn-primary">
+                ➕ Оқытушы қосу
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-content" id="subjects-tab">
+        {% if subjects %}
+        <div class="subjects-grid">
+            {% for subject in subjects %}
+            <div class="subject-card">
+                <h3>{{ subject.name }}</h3>
+                {% if subject.code %}
+                <div class="subject-code">{{ subject.code }}</div>
+                {% endif %}
+                {% if subject.description %}
+                <p class="subject-description">{{ subject.description|truncate(100) }}</p>
+                {% endif %}
+                <div class="subject-details">
+                    <div class="detail">
+                        <span class="detail-label">Кредит:</span>
+                        <span class="detail-value">{{ subject.credits or '-' }}</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Сағат:</span>
+                        <span class="detail-value">{{ subject.academic_hours or '-' }}</span>
+                    </div>
+                </div>
+                <div class="subject-actions">
+                    <a href="{{ url_for('subject_details', id=subject.id) }}" class="btn btn-sm btn-outline">
+                        👁️ Детальдар
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <h3>Пәндер жоқ</h3>
+            <p>Бұл кафедрада әлі пәндер жоқ</p>
+            <a href="{{ url_for('add_subject') }}?department_id={{ department.id }}" class="btn btn-primary">
+                ➕ Пән қосу
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-content" id="materials-tab">
+        {% if materials %}
+        <div class="materials-list">
+            {% for material in materials %}
+            <div class="material-item">
+                <div class="material-info">
+                    <h4>{{ material.title }}</h4>
+                    <div class="material-meta">
+                        <span class="subject">{{ material.subject_name or 'Пәнсіз' }}</span>
+                        <span class="teacher">{{ material.teacher_name or 'Оқытушысыз' }}</span>
+                        <span class="type">{{ material.type_name or 'Түрі белгісіз' }}</span>
+                        {% if material.publish_date %}
+                        <span class="date">{{ material.publish_date }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="material-stats">
+                    <span class="stat">👁️ {{ material.view_count }}</span>
+                    <span class="stat">📥 {{ material.download_count }}</span>
+                    {% if material.average_rating > 0 %}
+                    <span class="stat">⭐ {{ "%.1f"|format(material.average_rating) }}</span>
+                    {% endif %}
+                </div>
+                <div class="material-actions">
+                    <a href="{{ url_for('edit_material', id=material.id) }}" class="btn btn-sm btn-primary">
+                        ✏️
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📖</div>
+            <h3>Материалдар жоқ</h3>
+            <p>Бұл кафедрада әлі материалдар жоқ</p>
+            <a href="{{ url_for('add_material') }}?department_id={{ department.id }}" class="btn btn-primary">
+                ➕ Материал қосу
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.department-icon {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #4361ee, #3a56d4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+}
+
+.icon {
+    font-size: 4rem;
+    color: white;
+}
+
+.department-info h1 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+}
+
+.department-code {
+    display: inline-block;
+    background: rgba(67, 97, 238, 0.1);
+    color: var(--primary);
+    padding: 0.25rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.department-description {
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+}
+
+.department-meta {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.teachers-grid,
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.teacher-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.teacher-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.teacher-avatar-small {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatar-text {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.teacher-info-small {
+    flex-grow: 1;
+}
+
+.teacher-info-small h3 {
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+    font-size: 1.2rem;
+}
+
+.teacher-meta-small {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.degree,
+.position {
+    font-size: 0.85rem;
+    color: var(--gray);
+    background: rgba(0, 0, 0, 0.05);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.teacher-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.contact {
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+
+.subject-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.subject-card h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.subject-code {
+    display: inline-block;
+    background: rgba(114, 9, 183, 0.1);
+    color: var(--secondary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.subject-description {
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.subject-details {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.subject-details .detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.subject-details .detail-label {
+    font-size: 0.85rem;
+    color: var(--gray);
+    font-weight: 600;
+}
+
+.subject-details .detail-value {
+    font-size: 1.1rem;
+    color: var(--dark);
+    font-weight: 700;
+}
+
+.materials-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.material-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.material-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.material-info {
+    flex-grow: 1;
+}
+
+.material-info h4 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.material-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+
+.material-meta .subject {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.material-stats {
+    display: flex;
+    gap: 1rem;
+    flex-shrink: 0;
+}
+
+.material-stats .stat {
+    font-size: 0.9rem;
+    color: var(--gray);
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: var(--gray);
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .detail-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .department-info h1 {
+        font-size: 2rem;
+    }
+    
+    .department-icon {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .icon {
+        font-size: 3rem;
+    }
+    
+    .department-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .stat-box {
+        min-width: 80px;
+    }
+    
+    .teachers-grid,
+    .subjects-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .teacher-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .material-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .material-meta {
+        justify-content: center;
+    }
+    
+    .material-stats {
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+            
+            // Remove active class from all buttons and contents
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked button and corresponding content
+            this.classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        });
+    });
+});
+</script>
+{% endblock %}

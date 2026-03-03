@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats-container">
+    <div class="stats-header">
+        <h2>📊 Жиынтық статистика</h2>
+        <p>Жүйедегі материалдардың жалпы көрсеткіштері</p>
+    </div>
+
+    <div class="overall-stats">
+        <div class="overall-stat-card">
+            <div class="stat-icon">📚</div>
+            <h3>Барлық материалдар</h3>
+            <div class="stat-number">{{ total_stats.total_materials }}</div>
+            <div class="stat-details">
+                <div class="stat-detail">
+                    <span>Жалпы көрілім:</span>
+                    <strong>{{ total_stats.total_views or 0 }}</strong>
+                </div>
+                <div class="stat-detail">
+                    <span>Жүктеу саны:</span>
+                    <strong>{{ total_stats.total_downloads or 0 }}</strong>
+                </div>
+                <div class="stat-detail">
+                    <span>Орташа рейтинг:</span>
+                    <strong>{{ "%.2f"|format(total_stats.avg_rating or 0) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stats-section">
+            <h3>📈 Материал түрлері бойынша</h3>
+            <div class="chart-container">
+                <div class="bar-chart">
+                    {% for stat in type_stats %}
+                    <div class="bar-item">
+                        <div class="bar-label">{{ stat.name }}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar" style="width: {{ (stat.count / total_stats.total_materials * 100) if total_stats.total_materials > 0 else 0 }}%">
+                                <span class="bar-value">{{ stat.count }}</span>
+                            </div>
+                        </div>
+                        <div class="bar-percentage">{{ "%.1f"|format((stat.count / total_stats.total_materials * 100) if total_stats.total_materials > 0 else 0) }}%</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h3>🏛️ Кафедралар бойынша</h3>
+            <div class="department-stats">
+                {% for stat in department_stats %}
+                <div class="department-card">
+                    <h4>{{ stat.name }}</h4>
+                    <div class="department-numbers">
+                        <div class="department-stat">
+                            <span class="stat-label">Материалдар:</span>
+                            <span class="stat-value">{{ stat.materials_count }}</span>
+                        </div>
+                        <div class="department-stat">
+                            <span class="stat-label">Оқытушылар:</span>
+                            <span class="stat-value">{{ stat.teachers_count }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-section full-width">
+        <h3>🔥 Ең танымал материалдар</h3>
+        <div class="popular-materials">
+            {% for material in popular_materials %}
+            <div class="popular-material">
+                <div class="material-rank">#{{ loop.index }}</div>
+                <div class="material-info">
+                    <h4>{{ material.title }}</h4>
+                    <div class="material-meta">
+                        <span>{{ material.subject_name }}</span>
+                        <span>•</span>
+                        <span>{{ material.teacher_name }}</span>
+                    </div>
+                </div>
+                <div class="material-stats">
+                    <div class="stat">
+                        <span class="stat-icon">👁️</span>
+                        <span class="stat-value">{{ material.view_count }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">📥</span>
+                        <span class="stat-value">{{ material.download_count }}</span>
+                    </div>
+                    {% if material.average_rating > 0 %}
+                    <div class="stat">
+                        <span class="stat-icon">⭐</span>
+                        <span class="stat-value">{{ "%.1f"|format(material.average_rating) }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if year_stats %}
+    <div class="stats-section full-width">
+        <h3>📅 Оқу жылдары бойынша</h3>
+        <div class="year-stats">
+            {% for stat in year_stats %}
+            <div class="year-card">
+                <div class="year">{{ stat.academic_year }}</div>
+                <div class="year-numbers">
+                    <div class="year-stat">
+                        <span class="stat-label">Материалдар:</span>
+                        <span class="stat-value">{{ stat.count }}</span>
+                    </div>
+                    <div class="year-stat">
+                        <span class="stat-label">Орташа көрілім:</span>
+                        <span class="stat-value">{{ "%.0f"|format(stat.avg_views or 0) }}</span>
+                    </div>
+                    <div class="year-stat">
+                        <span class="stat-label">Орташа рейтинг:</span>
+                        <span class="stat-value">{{ "%.1f"|format(stat.avg_rating or 0) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.stats-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stats-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.stats-header h2 {
+    color: var(--dark);
+    font-size: 2.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.stats-header p {
+    color: var(--gray);
+    font-size: 1.1rem;
+}
+
+.overall-stats {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 3rem;
+}
+
+.overall-stat-card {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 2.5rem;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+}
+
+.overall-stat-card .stat-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.overall-stat-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.overall-stat-card .stat-number {
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    line-height: 1;
+}
+
+.stat-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-detail {
+    text-align: center;
+}
+
+.stat-detail span {
+    display: block;
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-bottom: 0.25rem;
+}
+
+.stat-detail strong {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.stats-section {
+    background: rgba(248, 249, 250, 0.7);
+    border-radius: 15px;
+    padding: 1.5rem;
+}
+
+.stats-section.full-width {
+    grid-column: 1 / -1;
+}
+
+.stats-section h3 {
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--primary-light);
+    font-size: 1.3rem;
+}
+
+.bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bar-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bar-label {
+    min-width: 150px;
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 0.9rem;
+}
+
+.bar-wrapper {
+    flex-grow: 1;
+    height: 30px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+}
+
+.bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 15px;
+    position: relative;
+    transition: width 1s ease;
+}
+
+.bar-value {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.bar-percentage {
+    min-width: 60px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+.department-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.department-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.25rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.department-card h4 {
+    margin-bottom: 1rem;
+    color: var(--dark);
+    font-size: 1.1rem;
+}
+
+.department-numbers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.department-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+
+.stat-value {
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+.popular-materials {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.popular-material {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.popular-material:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.material-rank {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.material-info {
+    flex-grow: 1;
+}
+
+.material-info h4 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.material-meta {
+    display: flex;
+    gap: 0.5rem;
+    color: var(--gray);
+    font-size: 0.9rem;
+}
+
+.material-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-shrink: 0;
+}
+
+.material-stats .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.stat-icon {
+    font-size: 1.25rem;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 1.1rem;
+}
+
+.year-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.year-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.year {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.year-numbers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.year-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.year-stat:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-details {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .popular-material {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .material-stats {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-container {
+        padding: 1.5rem;
+    }
+    
+    .bar-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+    
+    .bar-label {
+        min-width: auto;
+    }
+    
+    .bar-percentage {
+        text-align: left;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Материал түрлері - Оқу материалдарын басқару{% endblock %}
+
+{% block content %}
+<div class="header-section">
+    <h2><i class="fas fa-tags"></i> Материал түрлері</h2>
+
+    <!-- Поиск -->
+    <div class="search-box">
+        <form method="GET" action="{{ url_for('search_types') }}">
+            <input type="text" name="q" placeholder="Материал түрі атауы немесе сипаттамасы бойынша іздеу..."
+                   value="{{ request.args.get('q', '') }}">
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i> Іздеу
+            </button>
+        </form>
+    </div>
+
+    <!-- Форма добавления -->
+    <form method="POST" action="{{ url_for('add_type') }}" class="add-form">
+        <h3><i class="fas fa-tag"></i> Жаңа материал түрін қосу</h3>
+        <div class="form-row">
+            <input type="text" name="name" placeholder="Түр атауы *" required>
+            <input type="text" name="description" placeholder="Сипаттама">
+            <button type="submit" class="btn-add">
+                <i class="fas fa-plus"></i> Қосу
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Таблица түрлері -->
+<div class="table-container">
+    {% if types %}
+    <div class="types-grid">
+        {% for type in types %}
+        <div class="type-card">
+            <div class="type-header">
+                <i class="fas fa-tag type-icon"></i>
+                <h3>{{ type.name }}</h3>
+            </div>
+            <div class="type-body">
+                {% if type.description %}
+                <p class="type-description">{{ type.description }}</p>
+                {% else %}
+                <p class="type-description text-muted">Сипаттама жоқ</p>
+                {% endif %}
+
+                <div class="type-actions">
+                    <a href="{{ url_for('type_details', id=type.id) }}" class="type-link">
+                        <i class="fas fa-eye"></i> Материалдарды көру
+                    </a>
+                    <div class="type-buttons">
+                        <a href="{{ url_for('edit_type', id=type.id) }}" class="btn-edit small">
+                            <i class="fas fa-edit"></i> Өңдеу
+                        </a>
+                        <a href="{{ url_for('delete_type', id=type.id) }}"
+                           class="btn-delete small"
+                           onclick="return confirm('"{{ type.name }}" материал түрін жойғыңыз келетініне сенімдісіз бе?')">
+                            <i class="fas fa-trash"></i> Жою
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-tag"></i>
+        <h3>Материал түрлері табылмады</h3>
+        <p>Бірінші материал түрін қосыңыз</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.types-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    padding: 25px;
+}
+
+.type-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: var(--transition);
+    border: 1px solid var(--gray-light);
+}
+
+.type-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.type-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.type-icon {
+    font-size: 1.8rem;
+}
+
+.type-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.type-body {
+    padding: 25px;
+}
+
+.type-description {
+    color: var(--dark);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    min-height: 80px;
+}
+
+.type-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray-light);
+}
+
+.type-link {
+    background: var(--gray-light);
+    color: var(--dark);
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+}
+
+.type-link:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.type-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-edit.small, .btn-delete.small {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+}
+
+.add-form h3 {
+    color: var(--dark);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .types-grid {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .type-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .type-buttons {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

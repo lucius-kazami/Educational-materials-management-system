@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📖 Материалдар</h2>
+    <a href="{{ url_for('add_material') }}" class="btn btn-success">➕ Материал қосу</a>
+</div>
+
+<div class="filters">
+    <form method="GET" class="search-form">
+        <input type="text" name="search" class="search-input" placeholder="Материалды іздеу..." value="{{ search }}">
+        <button type="submit" class="btn btn-primary">🔍 Іздеу</button>
+        <a href="{{ url_for('materials') }}" class="btn btn-secondary">Тазарту</a>
+    </form>
+
+    <div class="sorting">
+        <span>Сұрыптау:</span>
+        <a href="{{ url_for('materials', sort_by='m.title', search=search) }}" class="btn btn-outline {% if sort_by == 'm.title' %}active{% endif %}">Атауы бойынша</a>
+        <a href="{{ url_for('materials', sort_by='m.publish_date', search=search) }}" class="btn btn-outline {% if sort_by == 'm.publish_date' %}active{% endif %}">Күні бойынша</a>
+        <a href="{{ url_for('materials', sort_by='s.name', search=search) }}" class="btn btn-outline {% if sort_by == 's.name' %}active{% endif %}">Пән бойынша</a>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Атауы</th>
+                <th>Пән</th>
+                <th>Оқытушы</th>
+                <th>Түрі</th>
+                <th>Кафедра</th>
+                <th>Күні</th>
+                <th>Әрекеттер</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in materials %}
+            <tr>
+                <td>{{ material.id }}</td>
+                <td>
+                    <strong>{{ material.title }}</strong>
+                    {% if material.description %}
+                    <br><small class="text-muted">{{ material.description[:100] }}{% if material.description|length > 100 %}...{% endif %}</small>
+                    {% endif %}
+                </td>
+                <td>{{ material.subject_name or '-' }}</td>
+                <td>{{ material.teacher_name or '-' }}</td>
+                <td><span class="badge">{{ material.type_name or '-' }}</span></td>
+                <td>{{ material.department_name or '-' }}</td>
+                <td>{{ material.publish_date or '-' }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('edit_material', id=material.id) }}" class="btn btn-sm btn-primary">✏️</a>
+                    <a href="{{ url_for('delete_material', id=material.id) }}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('«{{ material.title }}» материалды жойғыңыз келе ме?')">
+                        ❌
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="no-data">📭 Материалдар табылмады</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

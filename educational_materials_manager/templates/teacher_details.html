@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-header teacher-header">
+        <div class="teacher-avatar">
+            <span class="avatar-text">{{ teacher.fullname|first|upper }}</span>
+        </div>
+        <div class="teacher-info">
+            <h1>{{ teacher.fullname }}</h1>
+            <div class="teacher-meta">
+                <span class="meta-item">
+                    <span class="meta-icon">🏛️</span>
+                    <span class="meta-text">{{ teacher.department_name or 'Кафедрасыз' }}</span>
+                </span>
+                <span class="meta-item">
+                    <span class="meta-icon">🎓</span>
+                    <span class="meta-text">{{ teacher.academic_degree or 'Академиялық дәрежесіз' }}</span>
+                </span>
+                <span class="meta-item">
+                    <span class="meta-icon">💼</span>
+                    <span class="meta-text">{{ teacher.position or 'Лауазымы жоқ' }}</span>
+                </span>
+                {% if teacher.email %}
+                <span class="meta-item">
+                    <span class="meta-icon">📧</span>
+                    <span class="meta-text">{{ teacher.email }}</span>
+                </span>
+                {% endif %}
+                {% if teacher.phone %}
+                <span class="meta-item">
+                    <span class="meta-icon">📱</span>
+                    <span class="meta-text">{{ teacher.phone }}</span>
+                </span>
+                {% endif %}
+                <span class="meta-item">
+                    <span class="meta-icon">📅</span>
+                    <span class="meta-text">{{ teacher.created_at|string|truncate(10, True, '') }} бастап</span>
+                </span>
+            </div>
+        </div>
+        <div class="teacher-stats">
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.materials_count }}</div>
+                <div class="stat-label">Материалдар</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.total_views or 0 }}</div>
+                <div class="stat-label">Көрілім</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ stats.total_downloads or 0 }}</div>
+                <div class="stat-label">Жүктеу</div>
+            </div>
+            {% if stats.avg_rating > 0 %}
+            <div class="stat-box">
+                <div class="stat-number">{{ "%.1f"|format(stats.avg_rating) }}</div>
+                <div class="stat-label">Рейтинг</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-tabs">
+        <button class="tab-btn active" data-tab="materials">📚 Материалдар</button>
+        <button class="tab-btn" data-tab="stats">📊 Статистика</button>
+    </div>
+
+    <div class="tab-content active" id="materials-tab">
+        {% if materials %}
+        <div class="materials-grid">
+            {% for material in materials %}
+            <div class="material-card">
+                <div class="material-header">
+                    <h3>{{ material.title }}</h3>
+                    <div class="material-meta">
+                        <span class="badge badge-type">{{ material.type_name or 'Түрі белгісіз' }}</span>
+                        {% if material.publish_date %}
+                        <span class="date">{{ material.publish_date }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if material.description %}
+                <p class="material-description">{{ material.description|truncate(150) }}</p>
+                {% endif %}
+                
+                <div class="material-details">
+                    <div class="detail">
+                        <span class="detail-label">📚 Пән:</span>
+                        <span class="detail-value">{{ material.subject_name or 'Белгісіз' }}</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">📊 Статистика:</span>
+                        <span class="detail-value">
+                            👁️ {{ material.view_count }} | 📥 {{ material.download_count }}
+                            {% if material.average_rating > 0 %}
+                            | ⭐ {{ "%.1f"|format(material.average_rating) }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="material-actions">
+                    <a href="{{ url_for('edit_material', id=material.id) }}" class="btn btn-sm btn-primary">
+                        ✏️ Өңдеу
+                    </a>
+                    <a href="{{ url_for('delete_material', id=material.id) }}" 
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Материалды жойғыңыз келе ме?')">
+                        ❌ Жою
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>Материалдар жоқ</h3>
+            <p>Оқытушы әлі материал қосқан жоқ</p>
+            <a href="{{ url_for('add_material') }}?teacher_id={{ teacher.id }}" class="btn btn-primary">
+                ➕ Материал қосу
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-content" id="stats-tab">
+        <div class="stats-section">
+            <h3>Материалдардың таралуы</h3>
+            <div class="chart-container">
+                <canvas id="materialsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.detail-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.detail-header {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.teacher-avatar {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+}
+
+.avatar-text {
+    color: white;
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.teacher-info {
+    flex-grow: 1;
+}
+
+.teacher-info h1 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+    font-size: 2.5rem;
+}
+
+.teacher-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--gray);
+}
+
+.meta-icon {
+    font-size: 1.1rem;
+}
+
+.teacher-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-shrink: 0;
+}
+
+.stat-box {
+    text-align: center;
+    padding: 1rem;
+    min-width: 100px;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--gray);
+    font-weight: 600;
+}
+
+.detail-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 0.5rem;
+}
+
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tab-btn:hover {
+    background: rgba(67, 97, 238, 0.1);
+    color: var(--primary);
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+.materials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.material-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.material-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.material-header {
+    margin-bottom: 1rem;
+}
+
+.material-header h3 {
+    color: var(--dark);
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.material-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.badge-type {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.date {
+    color: var(--gray);
+    font-size: 0.9rem;
+}
+
+.material-description {
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.material-details {
+    margin-bottom: 1.5rem;
+}
+
+.detail {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 0.9rem;
+    min-width: 80px;
+}
+
+.detail-value {
+    color: var(--gray);
+    font-size: 0.9rem;
+}
+
+.material-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: var(--gray);
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.stats-section h3 {
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1024px) {
+    .detail-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .teacher-stats {
+        justify-content: center;
+    }
+    
+    .teacher-meta {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .materials-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .detail-container {
+        padding: 1.5rem;
+    }
+    
+    .teacher-info h1 {
+        font-size: 2rem;
+    }
+    
+    .teacher-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .stat-box {
+        min-width: 80px;
+    }
+    
+    .detail-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 0;
+    }
+    
+    .tab-btn {
+        white-space: nowrap;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+            
+            // Remove active class from all buttons and contents
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked button and corresponding content
+            this.classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        });
+    });
+    
+    // Initialize chart if needed
+    if (typeof Chart !== 'undefined') {
+        initMaterialsChart();
+    }
+});
+
+function initMaterialsChart() {
+    const ctx = document.getElementById('materialsChart').getContext('2d');
+    
+    // Example data - in real app, you would fetch this via API
+    const data = {
+        labels: ['Дәрс', 'Презентация', 'Әдістемелік құрал', 'Зертханалық жұмыс', 'Тест'],
+        datasets: [{
+            label: 'Материалдар саны',
+            data: [12, 8, 5, 7, 3],
+            backgroundColor: [
+                'rgba(67, 97, 238, 0.8)',
+                'rgba(114, 9, 183, 0.8)',
+                'rgba(76, 201, 240, 0.8)',
+                'rgba(247, 37, 133, 0.8)',
+                'rgba(230, 57, 70, 0.8)'
+            ],
+            borderColor: [
+                'rgb(67, 97, 238)',
+                'rgb(114, 9, 183)',
+                'rgb(76, 201, 240)',
+                'rgb(247, 37, 133)',
+                'rgb(230, 57, 70)'
+            ],
+            borderWidth: 2
+        }]
+    };
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: data,
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

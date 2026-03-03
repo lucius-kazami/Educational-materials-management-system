@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+
+{% block title %}Іздеу нәтижелері - Оқу материалдарын басқару{% endblock %}
+
+{% block content %}
+<div class="search-results-container">
+    <div class="search-header">
+        <h2><i class="fas fa-search"></i> Іздеу нәтижелері</h2>
+        
+        <div class="search-info">
+            <div class="search-summary">
+                <h3>"{{ search_query }}" бойынша іздеу</h3>
+                <p class="results-count">
+                    <span class="count-badge">{{ results|length }}</span> нәтиже табылды
+                </p>
+            </div>
+            
+            <a href="{{ url_for('advanced_search') }}" class="btn btn-secondary">
+                <i class="fas fa-search-plus"></i> Кеңейтілген іздеу
+            </a>
+        </div>
+    </div>
+
+    <div class="results-container">
+        {% if results %}
+        {% if search_type == 'materials' %}
+        <div class="materials-grid">
+            {% for material in results %}
+            <div class="material-card">
+                <div class="material-header">
+                    <h3>{{ material.title }}</h3>
+                    <div class="material-meta">
+                        <span class="badge">{{ material.type_name or 'Түрі белгісіз' }}</span>
+                        <span class="date">{{ material.publish_date or 'Күні белгісіз' }}</span>
+                    </div>
+                </div>
+                
+                {% if material.description %}
+                <p class="material-description">{{ material.description|truncate(150) }}</p>
+                {% endif %}
+                
+                <div class="material-details">
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-book"></i> Пән:</span>
+                        <span class="detail-value">{{ material.subject_name or 'Пәнсіз' }}</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-chalkboard-teacher"></i> Оқытушы:</span>
+                        <span class="detail-value">{{ material.teacher_name or 'Оқытушысыз' }}</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-university"></i> Кафедра:</span>
+                        <span class="detail-value">{{ material.department_name or 'Кафедрасыз' }}</span>
+                    </div>
+                </div>
+                
+                <div class="material-stats">
+                    <span class="stat">
+                        <i class="fas fa-eye"></i> {{ material.view_count or 0 }}
+                    </span>
+                    <span class="stat">
+                        <i class="fas fa-download"></i> {{ material.download_count or 0 }}
+                    </span>
+                    {% if material.average_rating > 0 %}
+                    <span class="stat">
+                        <i class="fas fa-star"></i> {{ "%.1f"|format(material.average_rating) }}
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="material-actions">
+                    <a href="{{ url_for('edit_material', id=material.id) }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Өңдеу
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif search_type == 'teachers' %}
+        <div class="teachers-grid">
+            {% for teacher in results %}
+            <div class="teacher-card">
+                <div class="teacher-avatar">
+                    <span class="avatar-text">{{ teacher.fullname|first|upper }}</span>
+                </div>
+                <div class="teacher-info">
+                    <h3>{{ teacher.fullname }}</h3>
+                    <div class="teacher-meta">
+                        {% if teacher.academic_degree %}
+                        <span class="degree">{{ teacher.academic_degree }}</span>
+                        {% endif %}
+                        {% if teacher.position %}
+                        <span class="position">{{ teacher.position }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="teacher-details">
+                        <div class="detail">
+                            <span class="detail-label"><i class="fas fa-university"></i> Кафедра:</span>
+                            <span class="detail-value">{{ teacher.department_name or 'Кафедрасыз' }}</span>
+                        </div>
+                        {% if teacher.email %}
+                        <div class="detail">
+                            <span class="detail-label"><i class="fas fa-envelope"></i> Email:</span>
+                            <span class="detail-value">{{ teacher.email }}</span>
+                        </div>
+                        {% endif %}
+                        {% if teacher.phone %}
+                        <div class="detail">
+                            <span class="detail-label"><i class="fas fa-phone"></i> Телефон:</span>
+                            <span class="detail-value">{{ teacher.phone }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="teacher-actions">
+                    <a href="{{ url_for('edit_teacher', id=teacher.id) }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Өңдеу
+                    </a>
+                    <a href="{{ url_for('teacher_details', id=teacher.id) }}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Қарау
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif search_type == 'subjects' %}
+        <div class="subjects-grid">
+            {% for subject in results %}
+            <div class="subject-card">
+                <h3>{{ subject.name }}</h3>
+                {% if subject.code %}
+                <div class="subject-code">{{ subject.code }}</div>
+                {% endif %}
+                <div class="subject-details">
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-university"></i> Кафедра:</span>
+                        <span class="detail-value">{{ subject.department_name or 'Кафедрасыз' }}</span>
+                    </div>
+                    {% if subject.credits %}
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-graduation-cap"></i> Кредит:</span>
+                        <span class="detail-value">{{ subject.credits }}</span>
+                    </div>
+                    {% endif %}
+                    {% if subject.academic_hours %}
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-clock"></i> Сағат:</span>
+                        <span class="detail-value">{{ subject.academic_hours }}</span>
+                    </div>
+                    {% endif %}
+                    {% if subject.description %}
+                    <div class="detail">
+                        <span class="detail-label"><i class="fas fa-info-circle"></i> Сипаттама:</span>
+                        <span class="detail-value">{{ subject.description|truncate(100) }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="subject-actions">
+                    <a href="{{ url_for('edit_subject', id=subject.id) }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Өңдеу
+                    </a>
+                    <a href="{{ url_for('subject_details', id=subject.id) }}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Қарау
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif search_type == 'departments' %}
+        <div class="departments-grid">
+            {% for department in results %}
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div class="department-info">
+                    <h3>{{ department.name }}</h3>
+                    {% if department.code %}
+                    <div class="department-code">{{ department.code }}</div>
+                    {% endif %}
+                    <div class="department-details">
+                        {% if department.description %}
+                        <p class="department-description">{{ department.description|truncate(150) }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="department-actions">
+                    <a href="{{ url_for('edit_department', id=department.id) }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Өңдеу
+                    </a>
+                    <a href="{{ url_for('department_details', id=department.id) }}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Қарау
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif search_type == 'types' %}
+        <div class="types-grid">
+            {% for type in results %}
+            <div class="type-card">
+                <div class="type-icon">
+                    <i class="fas fa-tag"></i>
+                </div>
+                <div class="type-info">
+                    <h3>{{ type.name }}</h3>
+                    <div class="type-details">
+                        {% if type.description %}
+                        <p class="type-description">{{ type.description|truncate(150) }}</p>
+                        {% else %}
+                        <p class="type-description text-muted">Сипаттама жоқ</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="type-actions">
+                    <a href="{{ url_for('edit_type', id=type.id) }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Өңдеу
+                    </a>
+                    <a href="{{ url_for('type_details', id=type.id) }}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Қарау
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>Нәтижелер табылмады</h3>
+            <p>"{{ search_query }}" бойынша ешқандай нәтиже табылмады</p>
+            <div class="empty-state-actions">
+                <a href="{{ url_for('advanced_search') }}" class="btn btn-primary">
+                    <i class="fas fa-search-plus"></i> Кеңейтілген іздеу
+                </a>
+                <a href="{{ url_for('materials') }}" class="btn btn-secondary">
+                    <i class="fas fa-list"></i> Барлық материалдар
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.search-results-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.search-header {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.search-header h2 {
+    color: var(--dark);
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.search-summary h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.4rem;
+}
+
+.results-count {
+    color: var(--gray);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.count-badge {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    min-width: 50px;
+    text-align: center;
+}
+
+.results-container {
+    margin-top: 2rem;
+}
+
+.materials-grid,
+.teachers-grid,
+.subjects-grid,
+.departments-grid,
+.types-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.material-card,
+.teacher-card,
+.subject-card,
+.department-card,
+.type-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.material-card:hover,
+.teacher-card:hover,
+.subject-card:hover,
+.department-card:hover,
+.type-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Material Card Styles */
+.material-header {
+    margin-bottom: 1rem;
+}
+
+.material-header h3 {
+    color: var(--dark);
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.material-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.badge {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.date {
+    color: var(--gray);
+    font-size: 0.9rem;
+}
+
+.material-description {
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.material-details {
+    margin-bottom: 1rem;
+}
+
+.detail {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    align-items: flex-start;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 0.9rem;
+    min-width: 90px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.detail-value {
+    color: var(--gray);
+    font-size: 0.9rem;
+    flex-grow: 1;
+}
+
+.material-stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 8px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--gray);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.material-actions {
+    text-align: right;
+}
+
+/* Teacher Card Styles */
+.teacher-avatar {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+}
+
+.avatar-text {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.teacher-info h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.teacher-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.degree,
+.position {
+    font-size: 0.85rem;
+    color: var(--gray);
+    background: rgba(0, 0, 0, 0.05);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+/* Subject Card Styles */
+.subject-card h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.subject-code {
+    display: inline-block;
+    background: rgba(114, 9, 183, 0.1);
+    color: var(--secondary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Department Card Styles */
+.department-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.department-icon i {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.department-info h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.department-code {
+    display: inline-block;
+    background: rgba(67, 97, 238, 0.1);
+    color: var(--primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.department-description {
+    color: var(--gray);
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+/* Type Card Styles */
+.type-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #7209b7, #4361ee);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.type-icon i {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.type-info h3 {
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.type-description {
+    color: var(--gray);
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.text-muted {
+    color: var(--gray);
+    font-style: italic;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 12px;
+    border: 2px dashed rgba(0, 0, 0, 0.1);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--gray-light);
+    margin-bottom: 1.5rem;
+}
+
+.empty-state h3 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.empty-state p {
+    color: var(--gray);
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.empty-state-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Action Buttons */
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 6px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+    color: white;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #4cc9f0, #4895ef);
+    color: white;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.btn-info:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(72, 149, 239, 0.3);
+    color: white;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, var(--warning), var(--danger));
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(248, 150, 30, 0.3);
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .search-results-container {
+        padding: 1.5rem;
+    }
+    
+    .search-info {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .materials-grid,
+    .teachers-grid,
+    .subjects-grid,
+    .departments-grid,
+    .types-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .empty-state-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .material-card,
+    .teacher-card,
+    .subject-card,
+    .department-card,
+    .type-card {
+        padding: 1rem;
+    }
+    
+    .material-actions,
+    .teacher-actions,
+    .subject-actions,
+    .department-actions,
+    .type-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .btn-sm {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
